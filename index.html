@@ -153,6 +153,43 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c); outline
   border-radius: 12px; min-width: 56px; min-height: 44px; font: 600 14px var(--font-body); padding: 0 10px;
 }
 .chip.on { background: var(--c); border-color: var(--c); color: var(--on-accent); }
+/* ---- allenamento: sessione e storico ---- */
+.ex { scroll-margin-top: 12px; }
+.ex.cur { background: var(--cs); border-radius: 16px; padding: 14px; margin: 6px -6px; border-top-color: transparent; }
+.ex.cur + .ex { border-top-color: transparent; }
+.exh { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0; cursor: pointer; min-height: 44px; }
+.exh .exn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.exh .exn b { font-family: var(--font-display); font-size: 17px; font-weight: 650; line-height: 1.2; }
+.exh .exn small { font-size: 13px; color: var(--muted); }
+.exh .chev { width: 20px; height: 20px; flex: none; color: var(--muted); transition: transform 0.2s; }
+.ex.open .exh .chev { transform: rotate(180deg); }
+.ex .viz { margin: 12px 0; }
+.ex p.exm { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.ex .lbl { font-weight: 700; color: var(--fg); }
+.ex .info p { margin: 6px 0; }
+.ex .sets { margin-top: 10px; }
+.ex .exrep { margin: 10px 0 2px; gap: 12px; }
+.ex .exrep .stepper b { font-size: 22px; }
+.ex .notice { margin: 10px 0 0; font-size: 13px; color: var(--fg); }
+.fb { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.fb .chip { min-width: 0; min-height: 38px; font-size: 13px; padding: 0 12px; }
+.exh .pill { white-space: normal; text-align: right; max-width: 42%; }
+.sum { margin-bottom: 14px; }
+.pg summary, .hi summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; gap: 10px; list-style: none; }
+.pg summary::-webkit-details-marker, .hi summary::-webkit-details-marker { display: none; }
+.pg { border-top: 1px solid var(--line); }
+.pg p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.hi { border-top: 1px solid var(--line); }
+.hi .hd { font-weight: 700; min-width: 66px; font-variant-numeric: tabular-nums; }
+.hi .grow { flex: 1; min-width: 0; }
+.hi .list { margin-bottom: 10px; }
+.hgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.hgrid div { text-align: center; padding: 9px 0; border-radius: 10px; font-size: 13px; font-weight: 600; background: var(--surface2); min-width: 0; font-variant-numeric: tabular-nums; }
+.hgrid .hh { background: transparent; color: var(--muted); font-size: 12px; padding: 2px 0; }
+.hgrid .rest { background: transparent; color: var(--muted); border: 1px dashed var(--line); font-weight: 500; }
+.hgrid .done { background: var(--c); color: var(--on-accent); }
+.hgrid .today { outline: 2px solid var(--c); outline-offset: -2px; }
+.hgrid .fut { opacity: 0.45; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .week div { text-align: center; padding: 8px 2px; border-radius: 10px; font-size: 11px; line-height: 1.2; background: var(--surface2); min-width: 0; }
 .week div b { display: block; font-size: 12px; margin-bottom: 2px; }
@@ -463,11 +500,29 @@ textarea { resize: vertical; min-height: 76px; }
           <path class="twk" transform="translate(110 24)" d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4Z" fill="#fff" style="--d:0s"/><path class="twk" transform="translate(292 30)" d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4Z" fill="#fff" style="--d:-1s"/><path class="twk" transform="translate(330 62)" d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4Z" fill="#fff" style="--d:-1.8s"/>
         </svg>
       </div>
-      <div class="card" id="wkTop"></div>
-      <div class="card" id="wkBottom"></div>
-      <div class="card">
-        <label for="trainIn">Promemoria allenamento alle</label>
-        <input id="trainIn" type="time">
+      <div class="seg s2" id="wkTabs" role="group" aria-label="Sezione allenamento"><button data-act="wktab" data-v="oggi" aria-pressed="true">Oggi</button><button data-act="wktab" data-v="storico" aria-pressed="false">Storico</button></div>
+      <div class="stack" id="wkPaneToday">
+        <div class="card" id="wkTop"></div>
+        <div class="card" id="wkBottom"></div>
+        <div class="card" id="wkProg">
+          <div class="head"><h3>Come progredire</h3></div>
+          <p class="muted small" style="margin-bottom:8px">Nessun aumento automatico: decidi tu, quando ti senti pronto. Non allenarti a cedimento: fermati quando ti restano un paio di ripetizioni.</p>
+          <details class="pg"><summary>Tecnica</summary><p>Prima di tutto un movimento pulito: schiena neutra, respiro regolare, nessuno slancio. Se la tecnica peggiora, riduci le ripetizioni o passa alla versione più semplice.</p></details>
+          <details class="pg"><summary>Controllo del movimento</summary><p>Scendi piano, circa 3 secondi, e sali senza rimbalzi. Con manubri da 2 kg è il modo migliore per rendere un esercizio più impegnativo.</p></details>
+          <details class="pg"><summary>Stabilità</summary><p>Tieni fermi busto e bacino. Una pausa di 1 secondo nel punto più difficile ti fa sentire se sei davvero stabile.</p></details>
+          <details class="pg"><summary>Ripetizioni</summary><p>Aumentale solo quando chiudi tutte le serie con tecnica buona e con qualche ripetizione ancora disponibile. Usa − e + dentro ogni esercizio per adattarle.</p></details>
+          <details class="pg"><summary>Difficoltà dell'esercizio</summary><p>Passa a una variante più difficile solo quando la tecnica è consolidata da più allenamenti. Nessun obbligo: puoi restare dove sei finché ti serve.</p></details>
+          <p class="muted small" style="margin-top:8px">Dopo ogni esercizio segna come è andata (Faticoso, Giusto, Facile): se per due volte di fila ti sembra facile, ti suggerisco una piccola progressione.</p>
+        </div>
+        <div class="card">
+          <label for="trainIn">Promemoria allenamento alle</label>
+          <input id="trainIn" type="time">
+        </div>
+      </div>
+      <div class="stack" id="wkPaneHist" hidden>
+        <div class="card" id="wkHistA"></div>
+        <div class="card" id="wkHistB"></div>
+        <div class="card" id="wkHistC"></div>
       </div>
     </div>
   </section>
@@ -607,7 +662,8 @@ textarea { resize: vertical; min-height: 76px; }
     <div class="rb-top"><span class="rb-l" id="restLbl">Recupero</span><b id="restTime">1:00</b></div>
     <div class="rb-track"><i id="restFill"></i></div>
   </div>
-  <button data-act="restadd">+30 s</button>
+  <button data-act="restadd" id="restAdd">+30 s</button>
+  <button data-act="restagain" id="restAgain" hidden>Riavvia</button>
   <button data-act="reststop">Stop</button>
 </div>
 
@@ -721,7 +777,14 @@ textarea { resize: vertical; min-height: 76px; }
     door:     { t: 1, l: ["Ruota il busto"], f: ["R 80 12 5 74 | H 50 28 | L 50 34 50 56 49 71 48 86 | L 50 56 52 71 53 86 | L 42 38 58 38 | L 42 38 40 52 40 64 | L 58 38 80 38 80 22"] },
     rot:      { t: 1, l: ["Cerchi con le braccia"], f: [FR + " | L 47 38 28 38 | L 63 38 82 38 | O 24 38 7 | O 86 38 7"] },
     tristretch: { t: 1, l: ["Spingi il gomito"], f: [FR + " | L 63 38 67 20 57 25 | L 47 38 57 24 66 21"] },
-    walk:     { t: 1, l: ["Passo", "Ginocchio su"], f: ["H 45 28 | L 45 34 45 56 | L 45 56 58 72 66 86 | L 45 56 36 72 28 84 | L 45 38 54 50 58 60 | L 45 38 37 50 34 60", "H 45 28 | L 45 34 45 56 | L 45 56 45 71 45 86 | L 45 56 58 66 52 80 | L 45 38 48 50 52 60 | L 45 38 42 50 40 60"] }
+    walk:     { t: 1, l: ["Passo", "Ginocchio su"], f: ["H 45 28 | L 45 34 45 56 | L 45 56 58 72 66 86 | L 45 56 36 72 28 84 | L 45 38 54 50 58 60 | L 45 38 37 50 34 60", "H 45 28 | L 45 34 45 56 | L 45 56 45 71 45 86 | L 45 56 58 66 52 80 | L 45 38 48 50 52 60 | L 45 38 42 50 40 60"] },
+    bandrow:  { t: 0, l: ["Braccia in avanti", "Gomiti indietro"], f: ["H 37 29 | L 38 36 40 66 | L 40 66 94 66 | L 38 40 62 50 | B 94 64 62 50 | E 94 64", "H 37 29 | L 38 36 40 66 | L 40 66 94 66 | L 38 40 28 50 48 54 | B 94 64 48 54 | E 94 64"] },
+    squat:    { t: 1, l: ["In piedi", "Siediti indietro"], f: [SF + " | L 45 36 61 38", "H 49 34 | L 46 41 35 64 | L 35 64 59 68 50 86 | L 46 41 64 44"] },
+    lunge:    { t: 1, l: ["In piedi", "Passo e scendi"], f: [SF, "H 45 40 | L 45 46 45 66 | L 45 66 65 70 65 86 | L 45 66 33 80 16 85 | L 45 48 45 60"] },
+    bridge:   { t: 0, l: ["Bacino a terra", "Bacino su"], f: [LY + " | L 30 64 52 65", "H 21 62 | L 29 62 60 48 77 56 77 66 | L 29 64 52 65"] },
+    calf:     { t: 1, l: ["Piedi piatti", "Sulle punte"], f: ["R 80 6 6 80 | H 45 28 | L 45 34 45 56 46 71 45 86 | L 45 86 51 86 | L 45 36 62 40 77 44", "R 80 6 6 80 | H 45 22 | L 45 28 45 50 46 65 45 80 | L 45 80 52 86 | L 45 30 62 38 77 44"] },
+    dbrow:    { t: 1, l: ["Braccio disteso", "Gomito indietro"], f: ["R 12 54 22 32 | H 28 42 | L 36 46 62 56 | L 62 56 64 71 63 86 | L 36 46 26 54 | L 36 46 38 60 38 70 | E 38 72", "R 12 54 22 32 | H 28 42 | L 36 46 62 56 | L 62 56 64 71 63 86 | L 36 46 26 54 | L 36 46 51 49 44 57 | E 44 59"] },
+    latraise: { t: 1, l: ["Braccia lungo i fianchi", "Braccia ai lati"], f: [FR + " | L 47 38 43 52 43 62 | L 63 38 67 52 67 62 | E 43 64 | E 67 64", FR + " | L 47 38 33 40 21 41 | L 63 38 77 40 89 41 | E 19 41 | E 91 41"] }
   };
   function drawFrame(str, tall) {
     var H = tall ? 90 : 72, G = tall ? 86 : 68;
@@ -745,79 +808,131 @@ textarea { resize: vertical; min-height: 76px; }
     return '<div class="viz' + (v.f.length === 1 ? " one" : "") + '" role="img" aria-label="Posizioni dell\'esercizio: ' + e.nome + '">' + figs + "</div>";
   }
 
-  /* ---------- Dati degli esercizi ---------- */
-  var EX = {
-    petto: {
-      corpo: [
-        ["Flessioni classiche", 3, "8-12", "Corpo in linea, scendi finché il petto sfiora il pavimento. Se sono troppe, appoggia le ginocchia.", "pushup"],
-        ["Flessioni a mani larghe", 3, "8-10", "Mani più larghe delle spalle: lavora di più il petto.", "pushup"],
-        ["Flessioni con piedi rialzati", 3, "6-10", "Piedi su una sedia o sul divano, per la parte alta del petto.", "feetup"],
-        ["Flessioni lente", 2, "6", "Scendi contando fino a 4, risali veloce.", "pushup"]
-      ],
-      manubri: [
-        ["Floor press con manubri", 3, "10-12", "Sdraiato a terra, spingi i manubri verso l'alto fino a stendere le braccia.", "floorpress"],
-        ["Croci a terra", 3, "12", "Gomiti appena piegati, apri e richiudi le braccia come in un abbraccio.", "fly"],
-        ["Pullover con un manubrio", 3, "12", "Sdraiato, porta il manubrio dietro la testa a braccia quasi tese e torna su.", "pullover"],
-        ["Flessioni su manubri", 3, "8-10", "Mani sui manubri per scendere più in basso. Impugnatura salda.", "pushupdb"]
-      ],
-      elastico: [
-        ["Chest press con elastico", 3, "12-15", "Elastico dietro la schiena, spingi in avanti fino a stendere le braccia.", "bandpress"],
-        ["Croci con elastico", 3, "15", "Braccia quasi tese, porta le mani davanti al petto.", "bandfly"],
-        ["Chest press inclinato", 3, "12", "Spingi in diagonale verso l'alto: lavora la parte alta del petto.", "bandpress"],
-        ["Flessioni con elastico", 3, "8", "Elastico sulla schiena e sotto le mani: la resistenza aumenta in alto.", "pushup"]
-      ]
-    },
-    braccia: {
-      corpo: [
-        ["Dip alla sedia", 3, "8-12", "Mani sul bordo di una sedia stabile, scendi piegando i gomiti all'indietro. Tricipiti.", "dip"],
-        ["Flessioni a diamante", 3, "6-10", "Mani vicine sotto il petto, gomiti stretti. Tricipiti e petto.", "pushup"],
-        ["Curl isometrico con asciugamano", 3, "20 s per braccio", "Asciugamano sotto un piede: tira la mano verso la spalla mentre il piede spinge giù. Bicipiti.", "curlb"],
-        ["Plank con tocco alla spalla", 3, "10 per lato", "In plank sulle mani, tocca la spalla opposta senza ruotare il bacino.", "tap"]
-      ],
-      manubri: [
-        ["Curl con manubri", 3, "10-12", "Gomiti fermi ai fianchi, sali senza dondolare. Bicipiti.", "curl"],
-        ["Curl a martello", 3, "10-12", "Palmi uno di fronte all'altro. Bicipiti e avambracci.", "curl"],
-        ["French press con manubrio", 3, "10-12", "Manubrio sopra la testa con due mani, piega i gomiti dietro la nuca. Tricipiti.", "tri"],
-        ["Kickback per tricipiti", 3, "12", "Busto inclinato, gomito fermo, stendi il braccio all'indietro.", "kick"]
-      ],
-      elastico: [
-        ["Curl con elastico", 3, "15", "Piedi sull'elastico, gomiti fermi ai fianchi. Bicipiti.", "curlb"],
-        ["Pushdown per tricipiti", 3, "15", "Elastico fissato in alto (una porta), spingi verso il basso con i gomiti attaccati al busto.", "pushdown"],
-        ["Estensioni sopra la testa", 3, "12", "Elastico sotto un piede o dietro la schiena, stendi le braccia sopra la testa.", "trib"],
-        ["Curl a martello con elastico", 3, "12", "Palmi uno di fronte all'altro.", "curlb"]
-      ]
-    }
-  };
-  var BY = {};
-  Object.keys(EX).forEach(function (g) {
-    BY[g] = {};
-    Object.keys(EX[g]).forEach(function (m) {
-      BY[g][m] = EX[g][m].map(function (a, i) { return { id: g + "-" + m + "-" + i, nome: a[0], serie: a[1], rip: a[2], nota: a[3], viz: a[4] }; });
-    });
-  });
-  var MOB = [
-    { id: "mob-0", nome: "Rotazioni delle spalle", serie: 2, rip: "10 + 10", nota: "Braccia lungo i fianchi, cerchi ampi e lenti: 10 avanti e 10 indietro.", viz: "rot" },
-    { id: "mob-1", nome: "Apertura pettorali allo stipite", serie: 2, rip: "30 s per lato", nota: "Avambraccio sullo stipite, ruota il busto in avanti finché senti allungare il petto.", viz: "door" },
-    { id: "mob-2", nome: "Stretching tricipiti", serie: 2, rip: "30 s per braccio", nota: "Mano dietro la nuca, con l'altra spingi piano il gomito.", viz: "tristretch" },
-    { id: "mob-3", nome: "Gatto-cammello", serie: 2, rip: "10", nota: "Su mani e ginocchia, inarca e arrotonda la schiena a ritmo lento.", viz: "catcamel" }
-  ];
-  var CORE = [
-    { id: "core-0", nome: "Plank", serie: 3, rip: "30 s", nota: "Gomiti sotto le spalle, addome stretto, schiena dritta.", viz: "plank" },
-    { id: "core-1", nome: "Dead bug", serie: 3, rip: "8 per lato", nota: "Schiena a terra, allunga braccio e gamba opposti restando ben aderente al pavimento.", viz: "deadbug" },
-    { id: "core-2", nome: "Bird dog", serie: 3, rip: "8 per lato", nota: "A quattro zampe, allunga braccio e gamba opposti e fermati un secondo.", viz: "birddog" }
-  ];
-  var WALK = { id: "walk", nome: "Camminata a passo svelto", serie: 1, rip: "20-30 min", nota: "All'aperto se possibile.", viz: "walk" };
-  var MIXA = { corpo: [0, 2], manubri: [0, 2], elastico: [0, 1] };
+  /* ---------- Dati degli esercizi ----------
+     x(id, nome, gruppo, attrezzo, serie, ripetizioni [min, max], unita, descrizione, errori, versione semplice, progressione, figura) */
+  function x(id, nome, gr, att, serie, r, u, nota, err, facile, up, viz) {
+    return { id: id, nome: nome, gr: gr, att: att, serie: serie, r: r, u: u, nota: nota, err: err, facile: facile, up: up, viz: viz };
+  }
+  var LIB = {};
+  [
+    x("push", "Push-up", "Petto, spalle, tricipiti", "Peso corporeo", 2, [8, 12], "",
+      "Mani appena più larghe delle spalle, corpo in linea dalla testa ai talloni. Scendi controllato finché il petto sfiora il pavimento, poi spingi.",
+      "Bacino che cede o sale, gomiti troppo aperti, testa che cade in avanti, mezze ripetizioni.",
+      "Appoggia le ginocchia a terra, oppure metti le mani su un piano rialzato (tavolo, divano).",
+      "Rallenta la discesa (3 secondi) prima di aumentare le ripetizioni. Più avanti prova con i piedi su un gradino.", "pushup"),
+    x("rowband", "Rematore con elastico", "Schiena, bicipiti", "Elastico", 2, [12], "",
+      "Seduto a terra con le gambe tese e l'elastico attorno ai piedi. Porta le mani verso l'addome, gomiti indietro, avvicina le scapole e ritorna piano.",
+      "Schiena arrotondata, spalle verso le orecchie, tirare solo con le braccia, tornare indietro di scatto.",
+      "Prendi l'elastico più lungo (meno tensione) e piega leggermente le ginocchia. Con un elastico da 15 kg parti dalla presa più lunga.",
+      "Pausa di 1 secondo con le scapole unite. Accorcia la presa solo quando la schiena resta ferma.", "bandrow"),
+    x("floorpress", "Floor press con manubri", "Petto, tricipiti, spalle", "Manubri (2 kg)", 2, [12], "",
+      "Sdraiato a terra con le ginocchia piegate, manubri sopra il petto. Scendi finché i gomiti toccano il pavimento, poi spingi fino a stendere le braccia.",
+      "Gomiti troppo larghi, polsi piegati all'indietro, un braccio che sale prima dell'altro.",
+      "Usa un solo manubrio con due mani, oppure fai metà escursione.",
+      "Con soli 2 kg: scendi in 3 secondi e fai una pausa di 1 secondo a terra.", "floorpress"),
+    x("curl", "Curl con manubri", "Bicipiti", "Manubri (2 kg)", 2, [12], "",
+      "In piedi, gomiti fermi ai fianchi. Porta i manubri verso le spalle e scendi lentamente.",
+      "Dondolare il busto, gomiti che vanno avanti, scendere di scatto.",
+      "Alterna un braccio alla volta, oppure resta seduto per non dondolare.",
+      "Scendi in 3 secondi e fai una pausa di 1 secondo in alto.", "curl"),
+    x("plank", "Plank", "Core, spalle, glutei", "Peso corporeo", 2, [20, 30], "s",
+      "Avambracci a terra con i gomiti sotto le spalle, corpo in linea. Stringi addome e glutei e respira normalmente.",
+      "Bacino troppo alto o che cede, respiro trattenuto, testa che cade.",
+      "Fai il plank sulle ginocchia, oppure tieni 10-15 secondi.",
+      "Aggiungi 5 secondi solo quando la posizione resta ferma e pulita fino alla fine.", "plank"),
+
+    x("squat", "Squat", "Gambe, glutei", "Peso corporeo", 2, [12], "",
+      "Piedi larghi come le spalle, punte leggermente aperte. Siediti all'indietro come su una sedia, petto alto, poi spingi sui talloni.",
+      "Ginocchia che cedono verso l'interno, talloni che si staccano, schiena arrotondata.",
+      "Siediti e rialzati da una sedia, oppure scendi meno.",
+      "Scendi in 3 secondi. Poi prova con un manubrio tenuto al petto.", "squat"),
+    x("lunge", "Affondi", "Gambe, glutei", "Peso corporeo", 2, [8], "per gamba",
+      "Fai un passo avanti e scendi finché entrambe le ginocchia sono piegate. Spingi sul tallone davanti per tornare su.",
+      "Ginocchio davanti che cede all'interno, busto inclinato in avanti, passo troppo corto.",
+      "Appoggiati a un muro o a una sedia e scendi di meno, oppure fai l'affondo da fermo.",
+      "Tieni i manubri lungo i fianchi quando l'equilibrio è sicuro.", "lunge"),
+    x("bridge", "Glute bridge", "Glutei, femorali", "Peso corporeo", 2, [12], "",
+      "Sdraiato con le ginocchia piegate e i piedi a terra. Solleva il bacino stringendo i glutei fino a una linea da spalle a ginocchia, poi scendi piano.",
+      "Inarcare la zona lombare, spingere sulle punte dei piedi, ginocchia che si aprono.",
+      "Solleva il bacino meno e tieni 1 secondo in alto.",
+      "Pausa di 2 secondi in alto. Quando è facile, prova con un manubrio sul bacino.", "bridge"),
+    x("calf", "Calf raises", "Polpacci", "Peso corporeo", 2, [15], "",
+      "In piedi, una mano su un muro. Sali sulle punte dei piedi, fermati un attimo e scendi lentamente.",
+      "Rimbalzare, piegare le ginocchia, caviglie che si piegano di lato.",
+      "Usa due mani di appoggio e sali di meno.",
+      "Scendi in 3 secondi. Più avanti prova un piede alla volta.", "calf"),
+    x("deadbug", "Dead bug", "Core", "Peso corporeo", 2, [10], "",
+      "Sdraiato con le braccia in alto e le gambe piegate a 90°. Allunga braccio e gamba opposti senza staccare la zona lombare dal pavimento. Alterna i lati.",
+      "Schiena che si stacca da terra, movimenti veloci, respiro trattenuto.",
+      "Muovi solo le gambe, oppure tocca il pavimento con un tallone alla volta.",
+      "Rallenta e allunga di più, tenendo la schiena sempre aderente.", "deadbug"),
+
+    x("dbrow", "Rematore con manubrio", "Schiena, bicipiti", "Manubrio (2 kg)", 2, [12], "per braccio",
+      "Una mano appoggiata a una sedia o al divano, schiena piatta. Porta il manubrio verso l'anca con il gomito vicino al corpo, poi scendi piano.",
+      "Ruotare il busto, tirare solo con il braccio, schiena arrotondata.",
+      "Appoggia le due mani alla sedia e fai un movimento più corto.",
+      "Pausa di 1 secondo in alto e discesa in 3 secondi.", "dbrow"),
+    x("bandpress", "Chest press con elastico", "Petto, spalle, tricipiti", "Elastico", 2, [12], "",
+      "In piedi con l'elastico dietro la schiena, sotto le ascelle. Spingi le mani in avanti fino a stendere le braccia, poi torna lentamente.",
+      "Spalle verso le orecchie, polsi piegati, busto che si inclina in avanti per aiutarsi.",
+      "Prendi l'elastico più lungo (meno tensione) o allarga i piedi per stabilità.",
+      "Pausa di 1 secondo a braccia tese. Accorcia l'elastico solo con tecnica stabile.", "bandpress"),
+    x("latraise", "Alzate laterali", "Spalle", "Manubri (2 kg)", 2, [12], "",
+      "In piedi, manubri lungo i fianchi e gomiti leggermente piegati. Solleva le braccia ai lati fino all'altezza delle spalle e scendi piano.",
+      "Dare slancio con il busto, salire oltre le spalle, alzare le spalle verso le orecchie.",
+      "Sali solo fino a metà, oppure alza un braccio alla volta.",
+      "Pausa di 1 secondo in alto e discesa in 3 secondi.", "latraise"),
+    x("hammer", "Curl a martello", "Bicipiti, avambracci", "Manubri (2 kg)", 2, [12], "",
+      "Palmi uno di fronte all'altro, come se stringessi un martello. Gomiti fermi, porta i manubri verso le spalle e scendi piano.",
+      "Dondolare il busto, gomiti che vanno avanti, polsi piegati.",
+      "Alterna un braccio alla volta, oppure resta seduto.",
+      "Scendi in 3 secondi e fai una pausa di 1 secondo in alto.", "curl"),
+    x("triext", "Estensioni tricipiti", "Tricipiti", "Manubrio (2 kg)", 2, [12], "",
+      "In piedi o seduto, tieni un manubrio con due mani sopra la testa. Piega i gomiti portando il peso dietro la nuca, poi estendi le braccia.",
+      "Gomiti che si aprono, schiena inarcata, scendere troppo e di scatto.",
+      "Scendi meno, oppure lavora un braccio alla volta con il manubrio.",
+      "Scendi in 3 secondi. Poi aumenta le ripetizioni, quando la tecnica è stabile.", "tri"),
+    x("birddog", "Bird dog", "Core, glutei, schiena", "Peso corporeo", 2, [10], "",
+      "A quattro zampe, schiena neutra. Allunga braccio e gamba opposti, fermati un secondo e torna. Alterna i lati.",
+      "Ruotare il bacino, inarcare la schiena, movimenti veloci.",
+      "Estendi solo la gamba oppure solo il braccio.",
+      "Pausa di 3 secondi in estensione e piccoli tocchi gomito-ginocchio.", "birddog"),
+
+    x("walk", "Camminata", "Gambe, cuore", "Peso corporeo", 1, [20, 30], "min",
+      "Passo tranquillo, all'aperto se possibile. Devi riuscire a parlare senza fiatone.",
+      "Partire troppo veloce, camminare curvo guardando il telefono.",
+      "Riduci la durata: anche 10-15 minuti vanno bene.",
+      "Allunga il passo o la durata solo quando ti senti riposato.", "walk"),
+    x("shoulder", "Mobilità delle spalle", "Spalle", "Peso corporeo", 1, [10], "avanti e indietro",
+      "Braccia lungo i fianchi, cerchi ampi e lenti con le spalle: 10 avanti e 10 indietro.",
+      "Movimenti veloci o forzati, spalle sollevate verso le orecchie.",
+      "Fai cerchi più piccoli, senza dolore.",
+      "Aggiungi cerchi con le braccia tese ai lati.", "rot"),
+    x("stretchP", "Stretching leggero: pettorali", "Petto, spalle", "Peso corporeo", 1, [30], "s per lato",
+      "Avambraccio sullo stipite di una porta, ruota il busto in avanti finché senti allungare il petto. Resta fermo e respira.",
+      "Forzare fino al dolore, trattenere il respiro, inarcare la schiena.",
+      "Ruota di meno e resta 15-20 secondi.",
+      "Allunga i tempi con calma, sempre senza dolore.", "door"),
+    x("mobgen", "Mobilità generale", "Schiena, core", "Peso corporeo", 1, [10], "",
+      "A quattro zampe, inarca e arrotonda la schiena a ritmo lento (gatto-cammello), seguendo il respiro.",
+      "Andare di fretta, forzare i movimenti, caricare il peso sui polsi.",
+      "Fai movimenti più piccoli.",
+      "Aggiungi qualche rotazione lenta del busto.", "catcamel"),
+    x("stretchT", "Stretching leggero: tricipiti", "Tricipiti, spalle", "Peso corporeo", 1, [30], "s per braccio",
+      "Mano dietro la nuca, con l'altra spingi piano il gomito. Resta fermo e respira.",
+      "Tirare con forza, spalla alzata, collo teso.",
+      "Spingi più piano e resta 15-20 secondi.",
+      "Allunga i tempi con calma, sempre senza dolore.", "tristretch")
+  ].forEach(function (e) { LIB[e.id] = e; });
   var PIANO = {
-    0: { tag: "Mobilità", titolo: "Mobilità e camminata", kind: "mob", min: 30 },
-    1: { tag: "Petto", titolo: "Giorno petto", kind: "petto", min: 25 },
-    2: { tag: "Braccia", titolo: "Giorno braccia", kind: "braccia", min: 25 },
-    3: { tag: "Core", titolo: "Mobilità e addominali", kind: "core", min: 20 },
-    4: { tag: "Petto", titolo: "Giorno petto", kind: "petto", min: 25 },
-    5: { tag: "Braccia", titolo: "Giorno braccia", kind: "braccia", min: 25 },
-    6: { tag: "Petto + braccia", titolo: "Circuito petto e braccia", kind: "mix", min: 30 }
+    0: { tag: "Riposo", sh: "Riposo", titolo: "Riposo completo", kind: "rest", min: 0, ids: [] },
+    1: { tag: "Superiore A", sh: "Sup. A", titolo: "Parte superiore A", kind: "forza", min: 25, ids: ["push", "rowband", "floorpress", "curl", "plank"] },
+    2: { tag: "Recupero attivo", sh: "Recupero", titolo: "Recupero attivo", kind: "mob", min: 30, ids: ["walk", "shoulder", "stretchP"] },
+    3: { tag: "Gambe e core", sh: "Gambe", titolo: "Gambe e core", kind: "forza", min: 25, ids: ["squat", "lunge", "bridge", "calf", "deadbug"] },
+    4: { tag: "Riposo", sh: "Riposo", titolo: "Riposo completo", kind: "rest", min: 0, ids: [] },
+    5: { tag: "Superiore B", sh: "Sup. B", titolo: "Parte superiore B", kind: "forza", min: 30, ids: ["dbrow", "bandpress", "latraise", "hammer", "triext", "birddog"] },
+    6: { tag: "Mobilità", sh: "Mobilità", titolo: "Mobilità e attività leggera", kind: "mob", min: 30, ids: ["mobgen", "walk", "stretchT"] }
   };
-  var MODI = { corpo: "Corpo libero", manubri: "Manubri", elastico: "Elastico" };
   var GIORNI = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
   var STAGIONE = {
     1: ["arance", "mandarini", "kiwi", "mele", "pere", "pompelmo"],
@@ -887,7 +1002,7 @@ textarea { resize: vertical; min-height: 76px; }
 
   /* ---------- Stato e salvataggio ---------- */
   var DEFAULTS = {
-    water: 1500, wake: "07:00", bed: "23:00", fruit: 2, train: "18:00", mode: "corpo", remind: true, rest: 60,
+    water: 1500, wake: "07:00", bed: "23:00", fruit: 2, train: "18:00", remind: true, rest: 60, restAuto: true, reps: {},
     shower: 2, showerAt: "19:30",
     fits: [
       { id: "o1", n: "Casual", p: "Jeans, t-shirt, sneakers", t: "Casual" },
@@ -898,14 +1013,18 @@ textarea { resize: vertical; min-height: 76px; }
     fitplan: {}
   };
   var state = merge(null);
-  var EMPTY = { w: [], f: [], wk: { sets: {}, done: false }, cl: [], sk: [], sl: null, sh: false, of: "" };
+  var EMPTY = { w: [], f: [], wk: { sets: {}, done: false, t0: 0, t1: 0, cur: 0, fb: {} }, cl: [], sk: [], sl: null, sh: false, of: "" };
 
   function fixDay(d) {
     d = d || {};
     return {
       w: Array.isArray(d.w) ? d.w : [],
       f: Array.isArray(d.f) ? d.f : [],
-      wk: { sets: (d.wk && d.wk.sets) || {}, done: !!(d.wk && d.wk.done) },
+      wk: {
+        sets: (d.wk && d.wk.sets) || {}, done: !!(d.wk && d.wk.done),
+        t0: Number(d.wk && d.wk.t0) || 0, t1: Number(d.wk && d.wk.t1) || 0, cur: Number(d.wk && d.wk.cur) || 0,
+        fb: (d.wk && d.wk.fb && typeof d.wk.fb === "object") ? d.wk.fb : {}
+      },
       cl: Array.isArray(d.cl) ? d.cl : [],
       sk: Array.isArray(d.sk) ? d.sk : [],
       sl: d.sl && typeof d.sl.h === "number" ? { h: d.sl.h, q: d.sl.q || 0 } : null,
@@ -921,6 +1040,10 @@ textarea { resize: vertical; min-height: 76px; }
     var s = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), (o && o.s) || {});
     if (!Array.isArray(s.fits)) s.fits = [];
     if (!s.fitplan || typeof s.fitplan !== "object") s.fitplan = {};
+    if (!s.reps || typeof s.reps !== "object" || Array.isArray(s.reps)) s.reps = {};
+    if (o && o.s && o.s.rest === 0) { s.rest = 60; s.restAuto = false; }
+    s.rest = Math.min(180, Math.max(30, Number(s.rest) || 60));
+    if (typeof s.restAuto !== "boolean") s.restAuto = true;
     return { s: s, days: days };
   }
   function pruned() {
@@ -1015,13 +1138,8 @@ textarea { resize: vertical; min-height: 76px; }
   function fruitTimes() { return FRUTTA_ORE[state.s.fruit] || FRUTTA_ORE[2]; }
   function season() { return STAGIONE[new Date().getMonth() + 1]; }
   function planFor(date) {
-    var P = PIANO[date.getDay()], m = state.s.mode, ex;
-    if (P.kind === "petto") ex = BY.petto[m];
-    else if (P.kind === "braccia") ex = BY.braccia[m];
-    else if (P.kind === "mix") ex = [BY.petto[m][0], BY.petto[m][1], BY.braccia[m][MIXA[m][0]], BY.braccia[m][MIXA[m][1]]];
-    else if (P.kind === "core") ex = MOB.slice(0, 2).concat(CORE);
-    else ex = MOB.concat([WALK]);
-    return { tag: P.tag, titolo: P.titolo, kind: P.kind, min: P.min, ex: ex, forza: ["petto", "braccia", "mix"].indexOf(P.kind) >= 0 };
+    var P = PIANO[date.getDay()];
+    return { tag: P.tag, sh: P.sh, titolo: P.titolo, kind: P.kind, min: P.min, ex: P.ids.map(function (id) { return LIB[id]; }), forza: P.kind === "forza", rest: P.kind === "rest" };
   }
   function setsTotals(plan, day) {
     var tot = 0, done = 0;
@@ -1055,7 +1173,7 @@ textarea { resize: vertical; min-height: 76px; }
       out.push({ key: "f" + k + fi, ico: "fruit", tab: "frutta", title: "Ora di frutta", detail: "Una porzione, per esempio " + sl[new Date().getDate() % sl.length] + "." });
     }
     var plan = planFor(new Date());
-    if (!day.wk.done && now >= toMin(s.train) && now <= ws.p.bed - 90) out.push({ key: "a" + k, ico: "dumb", tab: "allenamento", title: "Ora di allenarti", detail: plan.titolo + ", circa " + plan.min + " minuti." });
+    if (plan.kind !== "rest" && !day.wk.done && now >= toMin(s.train) && now <= ws.p.bed - 90) out.push({ key: "a" + k, ico: "dumb", tab: "allenamento", title: "Ora di allenarti", detail: plan.titolo + ", circa " + plan.min + " minuti." });
     if (!skDone(day, SK_M) && now >= wake + 20 && now <= 690) out.push({ key: "km" + k, ico: "spark", tab: "cura", title: "Skincare del mattino", detail: "Lava il viso, idrata e metti la protezione solare." });
     if (!skDone(day, SK_S) && now >= ws.p.bed - 30 && now <= ws.p.bed + 60) out.push({ key: "ks" + k, ico: "spark", tab: "cura", title: "Skincare della sera", detail: "Lava il viso e togli la protezione solare, poi idrata." });
     var si = showerInfo();
@@ -1099,7 +1217,7 @@ textarea { resize: vertical; min-height: 76px; }
     var fr = day.f.length;
     var tiles = "";
     tiles += '<button class="card tile" data-go="acqua" style="--c:var(--water)"><span class="label">' + ICON.drop + 'Acqua</span><span class="val">' + fmtN(wTot) + ' <small>/ ' + fmtN(s.water) + ' ml</small></span>' + bar(wTot / s.water * 100) + "</button>";
-    tiles += '<button class="card tile" data-go="allenamento" style="--c:var(--move)"><span class="label">' + ICON.dumb + 'Allenamento</span><span class="val">' + plan.tag + ' <small>' + tt.done + "/" + tt.tot + ' serie</small></span>' + bar(day.wk.done ? 100 : tt.done / tt.tot * 100) + "</button>";
+    tiles += '<button class="card tile" data-go="allenamento" style="--c:var(--move)"><span class="label">' + ICON.dumb + 'Allenamento</span><span class="val">' + plan.tag + ' <small>' + (tt.tot ? tt.done + "/" + tt.tot + " serie" : "oggi si recupera") + '</small></span>' + bar(day.wk.done ? 100 : tt.tot ? tt.done / tt.tot * 100 : 0) + "</button>";
     tiles += '<button class="card tile" data-go="frutta" style="--c:var(--fruit)"><span class="label">' + ICON.fruit + 'Frutta</span><span class="val">' + fr + ' <small>/ ' + s.fruit + ' porzioni</small></span>' + bar(fr / s.fruit * 100) + "</button>";
     var sv = mine ? fmtH(mine.h) : last ? fmtH(last.h) : "—";
     var sl = mine ? "stanotte" : last ? "ieri notte" : "non registrato";
@@ -1157,37 +1275,186 @@ textarea { resize: vertical; min-height: 76px; }
   }
   function splash() { flash("#glassWrap", "gpulse"); flash("#gdrop", "go"); }
 
-  function renderWorkout() {
-    var k = today(), day = D(k), plan = planFor(new Date()), tt = setsTotals(plan, day), m = state.s.mode, rs = state.s.rest;
-    var h = '<div class="head"><div class="sec-title"><span class="ico">' + ICON.dumb + "</span><div><h2>" + plan.titolo + '</h2><p class="muted small">Oggi: ' + plan.tag + " · circa " + plan.min + " minuti</p></div></div></div>";
-    if (plan.forza) {
-      h += '<div class="seg" role="group" aria-label="Attrezzo">' + Object.keys(MODI).map(function (x) { return '<button data-act="mode" data-v="' + x + '" aria-pressed="' + (x === m) + '">' + MODI[x] + "</button>"; }).join("") + "</div>";
-      h += '<p class="muted small" style="margin:12px 0 6px">Riscaldamento: 2 minuti di rotazioni delle spalle e qualche flessione al muro.</p>';
-    }
-    h += '<p class="muted small" style="margin:' + (plan.forza ? "0" : "12px 0 0") + ' 0 10px">' + (plan.kind === "mob" ? "Giornata leggera per recuperare. Tocca la serie quando l'hai finita." : "Tocca la serie quando l'hai finita" + (rs ? ": il recupero di " + rs + " secondi parte da solo." : ".")) + "</p>";
-    h += bar(day.wk.done ? 100 : tt.done / tt.tot * 100) + '<p class="muted small" style="margin:6px 0 4px">' + tt.done + " di " + tt.tot + " serie</p>";
-    plan.ex.forEach(function (e, n) {
-      var c = day.wk.sets[e.id] || 0, chips = "";
-      for (var i = 0; i < e.serie; i++) chips += '<button class="chip ' + (c > i ? "on" : "") + '" data-act="set" data-id="' + e.id + '" data-i="' + i + '" aria-pressed="' + (c > i) + '" aria-label="' + e.nome + ", serie " + (i + 1) + '">' + (e.serie > 1 ? "Serie " + (i + 1) : "Fatto") + "</button>";
-      h += '<div class="ex">' + vizHtml(e) + '<div class="nm"><span class="num">' + (n + 1) + "</span><b>" + e.nome + '</b><span class="pill">' + e.serie + " × " + e.rip + "</span></div><p>" + e.nota + '</p><div class="sets">' + chips + "</div></div>";
-    });
-    put($("#wkTop"), h);
+  var wkPane = "oggi", wkExp = {};
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var FBL = { 1: "Faticoso", 2: "Giusto", 3: "Facile" };
+  var LETT = ["D", "L", "M", "M", "G", "V", "S"];
+  function fmtDur(ms) {
+    var m = Math.round(ms / 60000);
+    if (m < 1) return "meno di 1 min";
+    return m >= 60 ? Math.floor(m / 60) + " h " + pad(m % 60) + " min" : m + " min";
+  }
+  function clock(ts) { var d = new Date(ts); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function repTxt(e) { var o = state.s.reps && state.s.reps[e.id]; return (o ? String(o) : e.r.join("-")) + (e.u ? " " + e.u : ""); }
+  function repDef(e) { return e.r.join("-") + (e.u ? " " + e.u : ""); }
+  function repStep(e) { return e.u === "s" || e.u === "min" || e.u === "s per lato" || e.u === "s per braccio" ? 5 : 1; }
+  function fbList(id) {
+    var out = [];
+    Object.keys(state.days).sort().forEach(function (k) { var w = state.days[k].wk, v = w && w.fb && w.fb[id]; if (v) out.push(v); });
+    return out;
+  }
+  function progHint(e) {
+    var f = fbList(e.id), n = f.length;
+    if (!n) return "";
+    if (f[n - 1] === 1) return "L'ultima volta ti è sembrato faticoso. Va benissimo: resta a poche ripetizioni o usa la versione più semplice.";
+    if (n >= 2 && f[n - 1] === 3 && f[n - 2] === 3) return "Ti è sembrato facile due volte di fila. Se la tecnica è solida e controlli il movimento, puoi provare una piccola progressione, senza fretta. " + e.up;
+    return "";
+  }
+  function nextIncomplete(plan, day, from) {
+    var n = plan.ex.length, i, j, e;
+    for (i = 1; i < n; i++) { j = (from + i) % n; e = plan.ex[j]; if ((day.wk.sets[e.id] || 0) < e.serie) return j; }
+    return -1;
+  }
+  function scrollEx(id) {
+    setTimeout(function () {
+      var el = document.getElementById("ex-" + id), red = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (el) el.scrollIntoView({ behavior: red ? "auto" : "smooth", block: "start" });
+    }, 60);
+  }
+  function fact(l, v) { return '<div class="fact"><span>' + l + "</span><b>" + v + "</b></div>"; }
 
-    var b = day.wk.done
-      ? '<p><b>Allenamento di oggi completato.</b></p><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="wkundo">Riapri</button></div>'
-      : '<button class="btn block" data-act="wkdone">Segna allenamento completato</button>';
-    if (plan.kind !== "mob") {
-      b += '<div class="head" style="margin-top:18px"><h3>Recupero automatico</h3></div><div class="seg s4" role="group" aria-label="Durata del recupero">' + [[0, "Off"], [45, "45 s"], [60, "60 s"], [90, "90 s"]].map(function (x) { return '<button data-act="setrest" data-v="' + x[0] + '" aria-pressed="' + (x[0] === rs) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+  function renderWorkout() {
+    var k = today(), day = D(k), plan = planFor(new Date()), tt = setsTotals(plan, day), s = state.s, rs = s.rest;
+    var n = plan.ex.length, started = !day.wk.done && (!!day.wk.t0 || tt.done > 0), cur = Math.min(Math.max(0, day.wk.cur || 0), Math.max(0, n - 1));
+    document.querySelectorAll("#wkTabs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === wkPane)); });
+    $("#wkPaneToday").hidden = wkPane !== "oggi"; $("#wkPaneHist").hidden = wkPane !== "storico";
+
+    var h = '<div class="head"><div class="sec-title"><span class="ico">' + ICON.dumb + "</span><div><h2>" + plan.titolo + '</h2><p class="muted small">Oggi: ' + plan.tag + (plan.min ? " · circa " + plan.min + " minuti" : "") + "</p></div></div></div>";
+    if (plan.kind === "rest") {
+      var tm = planFor(new Date(Date.now() + 864e5));
+      h += "<p>Oggi non ti alleni. Il riposo fa parte del programma: i muscoli si rinforzano mentre recuperi.</p>";
+      h += '<p class="muted small" style="margin-top:8px">Dormi bene, bevi con regolarità e, se ti va, fai due passi con calma. Domani: ' + tm.titolo + ".</p>";
+      put($("#wkTop"), h);
+    } else {
+      if (day.wk.done) {
+        var svolti = plan.ex.filter(function (e) { return (day.wk.sets[e.id] || 0) > 0; }).length;
+        h += '<div class="sum"><p class="kicker">Allenamento completato</p><div class="facts">' +
+          fact("Esercizi svolti", svolti + " / " + n) + fact("Serie completate", tt.done + " / " + tt.tot) +
+          fact("Durata totale", day.wk.t0 && day.wk.t1 ? fmtDur(day.wk.t1 - day.wk.t0) : "—") + fact("Terminato alle", day.wk.t1 ? clock(day.wk.t1) : "—") +
+          '</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="wkundo">Riapri</button></div></div>';
+      } else if (plan.forza) {
+        h += '<p class="muted small" style="margin:0 0 6px">Riscaldamento: 2 minuti di rotazioni delle spalle e qualche flessione al muro. Le quantità sono un punto di partenza: apri un esercizio per cambiare le ripetizioni o scegliere la versione più semplice.</p>';
+      } else {
+        h += '<p class="muted small" style="margin:0 0 6px">Giornata leggera: nessuna fretta e nessun timer di recupero. Tocca ogni attività quando l\'hai fatta.</p>';
+      }
+      h += '<div style="margin-top:10px">' + bar(day.wk.done ? 100 : tt.tot ? tt.done / tt.tot * 100 : 0) + '</div><p class="muted small" style="margin:6px 0 10px">' +
+        (started ? "Esercizio " + (cur + 1) + " di " + n + " · " : n + " esercizi · ") + tt.done + " di " + tt.tot + " serie</p>";
+      if (!day.wk.done) {
+        if (!started) {
+          h += '<button class="btn block" data-act="wkstart">Inizia allenamento</button>';
+        } else {
+          h += '<div class="row">' + (plan.forza ? '<button class="btn" data-act="reststart">Avvia recupero</button>' : "") + '<button class="btn ghost" data-act="wkdone">Termina allenamento</button></div>';
+        }
+      }
+      var anyClosed = false;
+      plan.ex.forEach(function (e, i) {
+        var c = day.wk.sets[e.id] || 0, isCur = started && i === cur, fin = c >= e.serie;
+        var open = wkExp[e.id] !== undefined ? wkExp[e.id] : isCur;
+        if (!open) anyClosed = true;
+        var chips = "", j;
+        for (j = 0; j < e.serie; j++) chips += '<button class="chip ' + (c > j ? "on" : "") + '" data-act="set" data-id="' + e.id + '" data-i="' + j + '" aria-pressed="' + (c > j) + '" aria-label="' + e.nome + ", serie " + (j + 1) + '">' + (e.serie > 1 ? "Serie " + (j + 1) : "Fatto") + "</button>";
+        h += '<div class="ex' + (isCur ? " cur" : "") + (open ? " open" : "") + '" id="ex-' + e.id + '">';
+        h += '<button class="exh" data-act="exinfo" data-id="' + e.id + '" aria-expanded="' + open + '"><span class="num">' + (fin ? "✓" : i + 1) + '</span><span class="exn"><b>' + e.nome + "</b><small>" + e.gr + '</small></span><span class="pill">' + e.serie + " × " + repTxt(e) + "</span>" + CHEV + "</button>";
+        if (open) {
+          var ov = s.reps && s.reps[e.id], sh = ov || e.r[e.r.length - 1];
+          h += vizHtml(e);
+          h += '<p class="exm">' + e.att + (plan.forza ? " · Recupero " + rs + " s" : "") + "</p>";
+          h += "<p>" + e.nota + '</p><p><span class="lbl">Errori da evitare:</span> ' + e.err + "</p>";
+          h += '<div class="info"><p><span class="lbl">Versione più semplice:</span> ' + e.facile + '</p><p><span class="lbl">Quando la tecnica è solida:</span> ' + e.up + "</p>";
+          h += '<div class="row exrep"><span class="lbl">Le mie ripetizioni</span><div class="stepper"><button class="btn ghost small" data-act="repdec" data-id="' + e.id + '" aria-label="Meno ripetizioni">−</button><b>' + sh + '</b><button class="btn ghost small" data-act="repinc" data-id="' + e.id + '" aria-label="Più ripetizioni">+</button></div>' +
+            (e.u ? '<span class="muted small">' + e.u + "</span>" : "") + (ov ? '<button class="btn ghost small" data-act="represet" data-id="' + e.id + '">Standard</button>' : "") + "</div></div>";
+        }
+        h += '<div class="sets">' + chips + "</div>";
+        if (fin && plan.forza) {
+          var fb = day.wk.fb[e.id] || 0;
+          h += '<div class="fb"><span>Com\'è andata?</span>' + [1, 2, 3].map(function (v) { return '<button class="chip ' + (fb === v ? "on" : "") + '" data-act="fb" data-id="' + e.id + '" data-v="' + v + '" aria-pressed="' + (fb === v) + '">' + FBL[v] + "</button>"; }).join("") + "</div>";
+        }
+        var hint = (open || isCur) ? progHint(e) : "";
+        if (hint) h += '<p class="notice">' + hint + "</p>";
+        if (isCur) {
+          var nx = nextIncomplete(plan, day, i);
+          h += '<div class="row" style="margin-top:12px">' + (!fin ? '<button class="btn" data-act="setnext" data-id="' + e.id + '">Serie completata</button>' : "") + (nx >= 0 ? '<button class="btn ghost" data-act="exnext">Prossimo esercizio →</button>' : "") + "</div>";
+        }
+        h += "</div>";
+      });
+      if (n > 1) h += '<div class="row" style="margin-top:6px"><button class="btn ghost small" data-act="wkall">' + (anyClosed ? "Mostra tutti i dettagli" : "Comprimi i dettagli") + "</button></div>";
+      put($("#wkTop"), h);
     }
-    var d0 = new Date(), mon = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - ((d0.getDay() + 6) % 7));
-    b += '<div class="head" style="margin-top:18px"><h3>La settimana</h3></div><div class="week">';
+
+    var b = "";
+    if (plan.forza) {
+      b += '<div class="head"><h3>Recupero tra le serie</h3></div><div class="row"><div class="stepper"><button class="btn ghost small" data-act="restdec" aria-label="Meno recupero">−</button><b>' + rs + '</b><span class="muted">sec</span><button class="btn ghost small" data-act="restinc" aria-label="Più recupero">+</button></div>' +
+        '<button class="chip ' + (s.restAuto ? "on" : "") + '" data-act="restauto" aria-pressed="' + !!s.restAuto + '">Parte da solo</button><button class="btn small" data-act="reststart">Avvia ora</button></div>' +
+        '<p class="muted small" style="margin-top:8px">Di solito bastano 60-90 secondi. Quando il timer è in corso puoi aggiungere 30 secondi o fermarlo.</p>';
+    }
+    var d0 = new Date(), mon = weekMon(d0);
+    b += '<div class="head" style="margin-top:' + (plan.forza ? 18 : 0) + 'px"><h3>La settimana</h3></div><div class="week">';
     for (var i2 = 0; i2 < 7; i2++) {
       var dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i2), P = PIANO[dt.getDay()];
       var cls = (dkey(dt) === k ? "today " : "") + (D(dkey(dt)).wk.done ? "done" : "");
-      b += '<div class="' + cls + '"><b>' + GIORNI[dt.getDay()] + "</b>" + P.tag.replace(" + ", "<br>+ ") + "</div>";
+      b += '<div class="' + cls + '"><b>' + GIORNI[dt.getDay()] + "</b>" + P.sh + "</div>";
     }
     b += "</div>";
     put($("#wkBottom"), b);
+    renderHist();
+  }
+  function weekMon(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); }
+  function addDx(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+
+  function renderHist() {
+    var keys = Object.keys(state.days).filter(function (k) { return state.days[k].wk.done; }).sort().reverse();
+    var set = {}, now = new Date(), mon = weekMon(now), i, j;
+    keys.forEach(function (k) { set[k] = 1; });
+    function cnt(from, days) { var c = 0, q; for (q = 0; q < days; q++) if (set[dkey(addDx(from, q))]) c++; return c; }
+    var totSets = 0;
+    keys.forEach(function (k) { var st = state.days[k].wk.sets; Object.keys(st).forEach(function (id) { totSets += Number(st[id]) || 0; }); });
+
+    var A = '<div class="head"><h3>Frequenza</h3><span class="muted small">ultimi 90 giorni</span></div><div class="facts">' +
+      fact("Questa settimana", cnt(mon, 7) + " su 5") + fact("Ultime 4 settimane", cnt(addDx(mon, -21), 28)) + fact("Allenamenti completati", keys.length) + fact("Serie completate", totSets) + "</div>";
+    var wv = [], mx = 5;
+    for (i = 7; i >= 0; i--) { var ws = addDx(mon, -7 * i), v = cnt(ws, 7); wv.push([v, ws.getDate() + "/" + (ws.getMonth() + 1)]); if (v > mx) mx = v; }
+    var bars = "";
+    wv.forEach(function (w) { bars += "<div><span>" + (w[0] || "") + '</span><i class="' + (w[0] ? "" : "none") + '" style="height:' + (w[0] ? Math.round(w[0] / mx * 78) : 3) + 'px"></i><span>' + w[1] + "</span></div>"; });
+    A += '<div class="head" style="margin-top:18px"><h3>Settimane</h3><span class="muted small">allenamenti a settimana</span></div><div class="bars" role="img" aria-label="Allenamenti completati nelle ultime otto settimane">' + bars + "</div>";
+    A += '<p class="muted small" style="margin-top:10px">Il programma prevede 5 giorni attivi (3 di forza e 2 leggeri) e 2 di riposo. Quanti ne fai è una tua scelta.</p>';
+    put($("#wkHistA"), A);
+
+    var B = '<div class="head"><h3>Calendario</h3><span class="muted small">ultime 5 settimane</span></div><div class="hgrid" role="group" aria-label="Calendario degli allenamenti">';
+    ["L", "M", "M", "G", "V", "S", "D"].forEach(function (l) { B += '<div class="hh" aria-hidden="true">' + l + "</div>"; });
+    var tk = dkey(now);
+    for (i = 0; i < 35; i++) {
+      var dd = addDx(mon, -28 + i), kk = dkey(dd), pk = PIANO[dd.getDay()].kind;
+      var cl = set[kk] ? "done" : pk === "rest" ? "rest" : "";
+      if (kk > tk) cl += " fut";
+      if (kk === tk) cl += " today";
+      B += '<div class="' + cl + '" aria-label="' + dayName(kk) + (set[kk] ? ": completato" : "") + '">' + dd.getDate() + "</div>";
+    }
+    B += "</div>";
+    put($("#wkHistB"), B);
+
+    var C = '<div class="head"><h3>Allenamenti completati</h3></div>';
+    if (!keys.length) {
+      C += '<p class="muted">Ancora nessun allenamento completato. Quando finisci una sessione la trovi qui, con date ed esercizi svolti.</p>';
+    } else {
+      keys.slice(0, 30).forEach(function (kk) {
+        var dt = parseKey(kk), P = planFor(dt), wk = state.days[kk].wk, rows = "", sd = 0, st = 0, known = false;
+        P.ex.forEach(function (e) {
+          var c = Math.min(e.serie, wk.sets[e.id] || 0);
+          if (wk.sets[e.id]) known = true;
+          sd += c; st += e.serie;
+          rows += '<li><span class="mark ' + (c >= e.serie ? "ok" : "") + '">' + (c >= e.serie ? "✓" : "") + '</span><span class="grow">' + e.nome + '</span><span class="muted small">' + c + "/" + e.serie + " × " + repDef(e) + "</span></li>";
+        });
+        var sumTxt;
+        if (!known) {
+          var tot = 0; Object.keys(wk.sets).forEach(function (id) { tot += Number(wk.sets[id]) || 0; });
+          rows = '<li><span class="grow muted">Dettagli non disponibili: allenamento del programma precedente.</span></li>';
+          sumTxt = tot + " serie";
+        } else sumTxt = sd + "/" + st + " serie";
+        if (wk.t0 && wk.t1) sumTxt += " · " + fmtDur(wk.t1 - wk.t0);
+        C += '<details class="hi"><summary><span class="hd">' + GIORNI[dt.getDay()] + " " + dt.getDate() + " " + MESI[dt.getMonth() + 1].slice(0, 3) + '</span><span class="grow"><b>' + (known ? P.tag : "Allenamento") + '</b><br><span class="muted small">' + sumTxt + '</span></span></summary><ul class="list">' + rows + "</ul></details>";
+      });
+    }
+    put($("#wkHistC"), C);
   }
 
   function renderFruit() {
@@ -1300,7 +1567,7 @@ textarea { resize: vertical; min-height: 76px; }
     p.slots.forEach(function (x) { ev.push([fromMin(x.min), "Bevi un bicchiere d'acqua (250 ml)"]); });
     fruitTimes().forEach(function (t) { ev.push([t, "Mangia una porzione di frutta"]); });
     ev.push([fromMin(toMin(s.wake) + 20), "Skincare del mattino: lava il viso, idrata, protezione solare"]);
-    ev.push([s.train, "Allenamento petto e braccia"]);
+    ev.push([s.train, "Allenamento: guarda il programma di oggi su Ritmo"]);
     ev.push([fromMin(toMin(s.bed) - 45), "Spegni gli schermi: tra 45 minuti si dorme"]);
     ev.push([fromMin(toMin(s.bed) - 30), "Skincare della sera: lava il viso e idrata"]);
     ev.push([s.bed, "Ora di andare a dormire"]);
@@ -1332,9 +1599,10 @@ textarea { resize: vertical; min-height: 76px; }
     var left = Math.ceil((rest.end - Date.now()) / 1000);
     if (left <= 0) {
       rest.done = true;
-      $("#restTime").textContent = "Via!"; $("#restLbl").textContent = "Prossima serie"; $("#restFill").style.width = "100%";
+      $("#restTime").textContent = "Via!"; $("#restLbl").textContent = "Pronto"; $("#restFill").style.width = "100%";
+      $("#restAdd").hidden = true; $("#restAgain").hidden = false;
       try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
-      setTimeout(function () { if (rest && rest.done) stopRest(); }, 4000);
+      setTimeout(function () { if (rest && rest.done) stopRest(); }, 10000);
       return;
     }
     $("#restTime").textContent = fmtMS(left);
@@ -1342,12 +1610,12 @@ textarea { resize: vertical; min-height: 76px; }
   }
   function startRest(sec) {
     rest = { end: Date.now() + sec * 1000, total: sec, done: false };
-    $("#restLbl").textContent = "Recupero"; $("#restBar").hidden = false;
+    $("#restLbl").textContent = "Recupero"; $("#restBar").hidden = false; $("#restAdd").hidden = false; $("#restAgain").hidden = true;
     clearInterval(restTick); restTick = setInterval(tickRest, 250); tickRest();
   }
   function addRest() {
     if (!rest) return;
-    if (rest.done) { startRest(30); return; }
+    if (rest.done) { startRest(state.s.rest || 60); return; }
     rest.end += 30000; rest.total += 30; tickRest();
   }
   function stopRest() { rest = null; clearInterval(restTick); restTick = null; $("#restBar").hidden = true; }
@@ -1470,6 +1738,26 @@ textarea { resize: vertical; min-height: 76px; }
     changed(); splash();
     if (before < state.s.water && before + ml >= state.s.water) celebrate();
   }
+  function doSet(id, i) {
+    var k = today(), d = ed(k), plan = planFor(new Date()), s = state.s, idx = -1, e = null;
+    plan.ex.forEach(function (q, n) { if (q.id === id) { e = q; idx = n; } });
+    if (!e) return;
+    var c = d.wk.sets[id] || 0, now = c === i + 1 ? i : i + 1, was = d.wk.done, adv = -1;
+    if (!d.wk.t0 && now > c) d.wk.t0 = Date.now();
+    d.wk.sets[id] = now;
+    var tt = setsTotals(plan, d), all = tt.tot > 0 && tt.done === tt.tot;
+    if (all && !was) { d.wk.done = true; d.wk.t1 = Date.now(); }
+    else if (!all && was && now < c) { d.wk.done = false; d.wk.t1 = 0; }
+    if (now > c) {
+      d.wk.cur = idx;
+      if (now >= e.serie && !d.wk.done) { adv = nextIncomplete(plan, d, idx); if (adv >= 0) { d.wk.cur = adv; wkExp = {}; } }
+    }
+    changed();
+    if (now > c) flash('.chip[data-id="' + id + '"][data-i="' + i + '"]', "pop");
+    if (all && !was) { stopRest(); celebrate(); }
+    else if (now > c && !d.wk.done && plan.forza && s.restAuto && s.rest > 0) startRest(s.rest);
+    if (adv >= 0) scrollEx(plan.ex[adv].id);
+  }
   document.addEventListener("click", function (ev) {
     var g = ev.target.closest("[data-go]");
     if (g) { go(g.dataset.go); return; }
@@ -1483,20 +1771,37 @@ textarea { resize: vertical; min-height: 76px; }
     else if (a === "addw") addWater(b.dataset.ml);
     else if (a === "addcustom") { var v = $("#customMl"); addWater(v.value); v.value = ""; }
     else if (a === "delw") { d = ed(k); d.w.splice(Number(b.dataset.i), 1); changed(); }
-    else if (a === "mode") { s.mode = b.dataset.v; changed(); }
-    else if (a === "set") {
-      d = ed(k); var id = b.dataset.id, i = Number(b.dataset.i), c = d.wk.sets[id] || 0, plan = planFor(new Date());
-      var now = c === i + 1 ? i : i + 1;
-      var was = d.wk.done; d.wk.sets[id] = now;
-      var tt = setsTotals(plan, d); d.wk.done = tt.tot > 0 && tt.done === tt.tot;
-      changed();
-      if (now > c) flash('.chip[data-id="' + id + '"][data-i="' + i + '"]', "pop");
-      if (!was && d.wk.done) celebrate();
-      if (now > c && !d.wk.done && plan.kind !== "mob" && s.rest > 0) startRest(s.rest);
+    else if (a === "wktab") { wkPane = b.dataset.v; renderWorkout(); window.scrollTo(0, 0); }
+    else if (a === "wkstart") {
+      d = ed(k); d.wk.t0 = Date.now(); d.wk.t1 = 0; d.wk.cur = 0; wkExp = {}; changed();
+      var p0 = planFor(new Date()); if (p0.ex.length) scrollEx(p0.ex[0].id);
     }
-    else if (a === "wkdone") { ed(k).wk.done = true; stopRest(); changed(); celebrate(); }
-    else if (a === "wkundo") { ed(k).wk.done = false; changed(); }
-    else if (a === "setrest") { s.rest = Number(b.dataset.v); if (!s.rest) stopRest(); changed(); }
+    else if (a === "exinfo") { wkExp[b.dataset.id] = b.getAttribute("aria-expanded") !== "true"; renderWorkout(); }
+    else if (a === "wkall") {
+      var open0 = document.querySelectorAll("#wkTop .ex:not(.open)").length > 0;
+      planFor(new Date()).ex.forEach(function (e) { wkExp[e.id] = open0; }); renderWorkout();
+    }
+    else if (a === "set") doSet(b.dataset.id, Number(b.dataset.i));
+    else if (a === "setnext") { var cc = D(k).wk.sets[b.dataset.id] || 0, ee = LIB[b.dataset.id]; if (ee && cc < ee.serie) doSet(b.dataset.id, cc); }
+    else if (a === "exnext") {
+      d = ed(k); var p1 = planFor(new Date()), nx = nextIncomplete(p1, d, d.wk.cur || 0);
+      if (nx >= 0) { d.wk.cur = nx; wkExp = {}; changed(); scrollEx(p1.ex[nx].id); }
+    }
+    else if (a === "fb") { d = ed(k); var fv = Number(b.dataset.v); if (d.wk.fb[b.dataset.id] === fv) delete d.wk.fb[b.dataset.id]; else d.wk.fb[b.dataset.id] = fv; changed(); }
+    else if (a === "repinc" || a === "repdec") {
+      var e2 = LIB[b.dataset.id];
+      if (e2) {
+        var stp = repStep(e2), base = s.reps[e2.id] || e2.r[e2.r.length - 1], mxr = e2.u === "min" ? 60 : stp === 5 ? 120 : 40;
+        s.reps[e2.id] = Math.min(mxr, Math.max(stp, base + (a === "repinc" ? stp : -stp))); changed();
+      }
+    }
+    else if (a === "represet") { delete s.reps[b.dataset.id]; changed(); }
+    else if (a === "wkdone") { d = ed(k); if (!d.wk.done) { d.wk.done = true; d.wk.t1 = Date.now(); } stopRest(); changed(); celebrate(); }
+    else if (a === "wkundo") { d = ed(k); d.wk.done = false; d.wk.t1 = 0; changed(); }
+    else if (a === "restinc") { s.rest = Math.min(180, (s.rest || 60) + 15); changed(); }
+    else if (a === "restdec") { s.rest = Math.max(30, (s.rest || 60) - 15); changed(); }
+    else if (a === "restauto") { s.restAuto = !s.restAuto; if (!s.restAuto) stopRest(); changed(); }
+    else if (a === "reststart" || a === "restagain") startRest(s.rest || 60);
     else if (a === "restadd") addRest();
     else if (a === "reststop") stopRest();
     else if (a === "addf") {
